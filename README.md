@@ -60,6 +60,21 @@ To see a change, edit `sample-data/readme.txt` and run the verify command again.
 
 The included fictional report shows `readme.txt` changed relative to the baseline.
 
+```text
+$ python monitor.py snapshot sample-data --output integrity-baseline.json
+status: baseline_created  files_recorded: 1
+$ python monitor.py verify sample-data integrity-baseline.json
+status: changes_detected  changed: ["readme.txt"]  added: []  removed: []
+exit status: 1
+```
+
+### Investigation walkthrough
+
+- **Observation:** verification reports that the relative path `readme.txt` differs from the recorded baseline.
+- **Evidence:** the manifest stores its SHA-256 digest; the verification report lists the path under `changed`. The same sequence can be reproduced by editing the sample file between snapshot and verify.
+- **Inference:** the file bytes changed after the baseline was made, so the file and baseline provenance should be checked.
+- **Limit:** this cannot identify who changed the file or why. A person able to replace both the file and manifest can defeat a local comparison; keep trusted baselines separately.
+
 ![Illustrative integrity verification report](docs/report-preview.svg)
 
 See the [sample report](sample-report.json) and the [manifest and report format guide](docs/data-format.md).
