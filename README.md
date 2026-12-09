@@ -2,6 +2,8 @@
 
 ![File Integrity Watch overview](overview.svg)
 
+**Documentation:** [Hash lifecycle, formats, and limitations](docs/README.md) · [Threat model](THREAT_MODEL.md)
+
 **A local file-integrity monitor built with Python's standard library.** It fingerprints regular files in an authorized folder and reports additions, removals, and content changes against a saved SHA-256 baseline.
 
 ## What it shows
@@ -29,3 +31,4 @@ Edit `sample-data/readme.txt`, then run the verify command again to see a change
 ## Scope and limitations
 
 This is a small integrity-monitoring demo, not a tamper-proof evidence system. Protect the baseline separately: an attacker who can edit both files and manifest can replace the hashes. It skips symbolic links, reads regular files only, and reports file paths rather than file contents. Files changing during a scan are not protected by a filesystem snapshot. Read the [threat model](THREAT_MODEL.md) before relying on the output during an investigation.
+
