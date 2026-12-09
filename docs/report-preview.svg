@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">File Integrity Watch example report</title>
+  <desc id="desc">Illustrative report with one changed file, no added or removed files, and a detected changes status.</desc>
+  <rect width="960" height="440" rx="24" fill="#0b1220"/>
+  <rect x="28" y="28" width="904" height="384" rx="18" fill="#111c2e" stroke="#26364c"/>
+  <text x="64" y="82" fill="#f8fafc" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700">Integrity verification</text>
+  <text x="64" y="116" fill="#9fb1c9" font-family="Segoe UI,Arial,sans-serif" font-size="15">sample-data · SHA-256 manifest comparison</text>
+  <rect x="64" y="148" width="832" height="72" rx="12" fill="#3b1d26" stroke="#7f3440"/>
+  <circle cx="96" cy="184" r="10" fill="#fb7185"/>
+  <text x="120" y="190" fill="#fecdd3" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700">CHANGES DETECTED</text>
+  <text x="835" y="190" fill="#fda4af" text-anchor="end" font-family="Consolas,monospace" font-size="14">1 file checked</text>
+  <text x="64" y="262" fill="#94a3b8" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700">CHANGED</text>
+  <rect x="64" y="280" width="832" height="62" rx="10" fill="#162338" stroke="#2b3c55"/>
+  <path d="M91 301h16m-16 9h16m-16 9h11" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <text x="132" y="318" fill="#e2e8f0" font-family="Consolas,monospace" font-size="17">readme.txt</text>
+  <text x="866" y="318" fill="#fbbf24" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="14">digest differs</text>
+  <text x="64" y="376" fill="#71839d" font-family="Segoe UI,Arial,sans-serif" font-size="13">Illustrative output · file contents are never shown</text>
+</svg>
