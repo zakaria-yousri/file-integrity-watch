@@ -41,6 +41,8 @@ def collect(root: Path) -> dict[str, str]:
 
 def build_report(root: Path, baseline_path: Path) -> dict:
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    if not isinstance(baseline, dict):
+        raise ValueError("baseline must contain a JSON object")
     if baseline.get("format_version") != FORMAT_VERSION or not isinstance(baseline.get("files"), dict):
         raise ValueError("unsupported or malformed baseline file")
     current = collect(root)
@@ -71,7 +73,7 @@ def write_json(path: Path, value: dict) -> None:
         raise
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     snapshot = commands.add_parser("snapshot", help="write a SHA-256 baseline")
