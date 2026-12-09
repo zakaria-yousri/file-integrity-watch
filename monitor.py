@@ -14,6 +14,10 @@ FORMAT_VERSION = 1
 CHUNK_SIZE = 1024 * 1024
 
 
+def raise_walk_error(error: OSError) -> None:
+    raise error
+
+
 def digest_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -27,7 +31,7 @@ def collect(root: Path) -> dict[str, str]:
     if not root.is_dir():
         raise ValueError(f"not a directory: {root}")
     records: dict[str, str] = {}
-    for current, dirs, files in os.walk(root, followlinks=False):
+    for current, dirs, files in os.walk(root, followlinks=False, onerror=raise_walk_error):
         current_path = Path(current)
         dirs[:] = sorted(d for d in dirs if not (current_path / d).is_symlink())
         for name in sorted(files):
@@ -45,8 +49,17 @@ def build_report(root: Path, baseline_path: Path) -> dict:
         raise ValueError("baseline must contain a JSON object")
     if baseline.get("format_version") != FORMAT_VERSION or not isinstance(baseline.get("files"), dict):
         raise ValueError("unsupported or malformed baseline file")
+    if baseline.get("algorithm") != "sha256":
+        raise ValueError("baseline algorithm must be sha256")
     current = collect(root)
     expected = baseline["files"]
+    for relative_path, digest in expected.items():
+        if not isinstance(relative_path, str) or not isinstance(digest, str) or len(digest) != 64:
+            raise ValueError("baseline contains an invalid path or SHA-256 digest")
+        try:
+            int(digest, 16)
+        except ValueError as exc:
+            raise ValueError("baseline contains a non-hexadecimal SHA-256 digest") from exc
     added = sorted(current.keys() - expected.keys())
     removed = sorted(expected.keys() - current.keys())
     changed = sorted(name for name in current.keys() & expected.keys() if current[name] != expected[name])

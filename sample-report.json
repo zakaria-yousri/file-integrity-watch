@@ -1,0 +1,10 @@
+{
+  "root": "sample-data",
+  "files_checked": 1,
+  "status": "changes_detected",
+  "added": [],
+  "removed": [],
+  "changed": [
+    "readme.txt"
+  ]
+}
