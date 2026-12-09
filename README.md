@@ -1,34 +1,80 @@
-# File Integrity Watch
+# File Integrity Watch 🧾
+
+**A local SHA-256 integrity monitor that compares a folder with a saved baseline and reports added, removed, or changed files.**
 
 ![File Integrity Watch overview](overview.svg)
 
-**Documentation:** [Hash lifecycle, formats, and limitations](docs/README.md) · [Threat model](THREAT_MODEL.md)
+[Overview](#overview) · [Hash lifecycle](#hash-lifecycle) · [Project structure](#project-structure) · [Run the demo](#run-the-demo) · [Sample result](#sample-result) · [Safety and limits](#safety-and-limits)
 
-**A local file-integrity monitor built with Python's standard library.** It fingerprints regular files in an authorized folder and reports additions, removals, and content changes against a saved SHA-256 baseline.
+---
 
-## What it shows
+## Overview
 
-- Streaming file hashing in fixed-size blocks to avoid loading large files into memory.
-- Deterministic JSON manifests and atomic manifest writes.
-- Read-only verification with distinct added, removed, and changed lists.
-- Symlink skipping and explicit failure on filesystem read errors.
+File Integrity Watch provides two commands: `snapshot` creates a versioned manifest of regular files, and `verify` compares a later scan to that manifest. It uses Python’s standard library and operates on a folder selected by the user.
 
-## Requirements
+The project demonstrates a basic integrity-checking workflow. A local manifest is not tamper-proof evidence: someone who can change both the monitored files and the baseline can replace the recorded hashes.
 
-Python 3.10+; no third-party packages.
+### What this project demonstrates
 
-## Quick start
+- Streaming file reads in fixed-size blocks for SHA-256 hashing.
+- Deterministic manifests based on sorted relative paths.
+- Atomic manifest output through a temporary file and replace operation.
+- Clear reporting for added, removed, and changed files.
+- Symlink skipping and explicit handling of read errors.
 
-From this project directory:
+## Hash lifecycle
 
-```sh
+```mermaid
+flowchart LR
+  A[Authorized local folder] --> B[Walk regular files]
+  B --> C[Stream SHA-256]
+  C --> D[Versioned baseline manifest]
+  D --> E[Later verification scan]
+  E --> F[Added / Removed / Changed]
+  F --> G[Human review]
+```
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `monitor.py` | Snapshot and verify CLI commands |
+| `sample-data/` | Small fictional folder for the walkthrough |
+| `sample-report.json` | Example change report |
+| `overview.svg` | Project overview graphic |
+| `docs/` | Architecture, manifest format, and limitations |
+| `THREAT_MODEL.md` | Scope, assumptions, and safe-use notes |
+
+## Run the demo
+
+Requires **Python 3.10 or newer**. There are no third-party dependencies.
+
+```bash
 python monitor.py snapshot sample-data --output integrity-baseline.json
 python monitor.py verify sample-data integrity-baseline.json
 ```
 
-Edit `sample-data/readme.txt`, then run the verify command again to see a change report. Verification exits with status `1` when it finds changes, which makes it suitable for scripts. See [sample-report.json](sample-report.json) for the report shape. Use `--output` to keep the manifest outside the monitored folder.
+To see a change, edit `sample-data/readme.txt` and run the verify command again. Verification exits with status `1` when it detects changes, which can be useful to a calling script. Store the baseline outside the monitored folder.
 
-## Scope and limitations
+## Sample result
 
-This is a small integrity-monitoring demo, not a tamper-proof evidence system. Protect the baseline separately: an attacker who can edit both files and manifest can replace the hashes. It skips symbolic links, reads regular files only, and reports file paths rather than file contents. Files changing during a scan are not protected by a filesystem snapshot. Read the [threat model](THREAT_MODEL.md) before relying on the output during an investigation.
+The included fictional report shows `readme.txt` changed relative to the baseline.
 
+![Illustrative integrity verification report](docs/report-preview.svg)
+
+See the [sample report](sample-report.json) and the [manifest and report format guide](docs/data-format.md).
+
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Architecture and hash lifecycle](docs/architecture.md)
+- [Manifest and report formats](docs/data-format.md)
+- [Threat model](THREAT_MODEL.md)
+
+## Safety and limits
+
+Select only folders you are authorized to inspect. The program reads regular files in that folder, skips symlinks, and does not upload file contents. Verification does not modify the monitored folder. Protect the baseline separately; this tool cannot defend against an attacker who can replace both the files and manifest. Files changing during a scan are not protected by a filesystem snapshot.
+
+## License
+
+[MIT](LICENSE)
